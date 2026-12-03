@@ -45,9 +45,9 @@ public class ConsoleApp {
             try {
                 switch (choice) {
                     case "1" -> showAvailableSlots();
-                    case "2" -> parkVehicle();
-                    case "3" -> unparkVehicle();
-                    case "4" -> findVehicle();
+                    case "2" -> { if (requireNonAdmin()) parkVehicle(); }
+                    case "3" -> { if (requireNonAdmin()) unparkVehicle(); }
+                    case "4" -> { if (requireNonAdmin()) findVehicle(); }
                     case "5" -> showOccupancyReport();
                     case "6" -> showCurrentlyParked();
                     case "7" -> showRates();
@@ -99,13 +99,22 @@ public class ConsoleApp {
         return true;
     }
 
+    /** Same rule as the web API: admins supervise only, so they cannot park, unpark or find a vehicle. */
+    private static boolean requireNonAdmin() {
+        if (currentUser.isAdmin()) {
+            System.out.println("! Admins supervise only - parking actions are for students and faculty\n");
+            return false;
+        }
+        return true;
+    }
+
     private static void printMenu() {
         System.out.println("""
                 ------------------------------------------------------------
                 1. Display available parking slots
-                2. Park a vehicle (auto-allocate slot)
-                3. Unpark a vehicle (shows fee)
-                4. Find my vehicle
+                2. [Student/Faculty] Park a vehicle (auto-allocate slot)
+                3. [Student/Faculty] Unpark a vehicle (shows fee)
+                4. [Student/Faculty] Find my vehicle
                 5. Occupancy report
                 6. List currently parked vehicles
                 7. Show parking rates

@@ -276,7 +276,6 @@ one the API answers `401`; a student or faculty member calling an admin endpoint
 - There are no automated tests yet.
 - Sessions are held in memory, and each database call opens a new connection (no pool).
 - JSON is parsed by a small hand-written parser that only handles flat request bodies.
-- The console app still lets an admin park and unpark vehicles; the web API refuses this.
 
 ## Possible future improvements
 
