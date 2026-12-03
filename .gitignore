@@ -1,4 +1,6 @@
 target/
+# Rewritten by maven-shade-plugin on every build
+dependency-reduced-pom.xml
 *.class
 .idea/
 *.iml

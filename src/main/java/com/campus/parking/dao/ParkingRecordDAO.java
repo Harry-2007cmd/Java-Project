@@ -28,6 +28,7 @@ public class ParkingRecordDAO {
             "JOIN vehicles v ON pr.vehicle_id = v.vehicle_id " +
             "JOIN parking_slots s ON pr.slot_id = s.slot_id ";
 
+    /** Opens a parking session with the database time as entry time. Runs in the caller's transaction. */
     public ParkingRecord insertEntry(Connection con, int vehicleId, int slotId) throws SQLException {
         String sql = "INSERT INTO parking_records (vehicle_id, slot_id, entry_time) VALUES (?, ?, NOW())";
         try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {

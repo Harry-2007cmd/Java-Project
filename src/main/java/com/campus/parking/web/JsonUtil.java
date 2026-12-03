@@ -101,6 +101,7 @@ final class JsonUtil {
     // Model -> JSON
     // ---------------------------------------------------------------
 
+    /** The JSON shape of a slot, as read by the frontend. */
     static JsonObject toJson(ParkingSlot s) {
         return new JsonObject()
                 .put("slotId", s.getSlotId())
@@ -111,6 +112,7 @@ final class JsonUtil {
                 .put("outOfService", s.isOutOfService());
     }
 
+    /** The JSON shape of a parking record; liveMinutes is only sent while the vehicle is parked. */
     static JsonObject toJson(ParkingRecord r) {
         return new JsonObject()
                 .put("recordId", r.getRecordId())
@@ -214,6 +216,7 @@ final class JsonUtil {
         };
     }
 
+    /** Splits a query string into decoded key/value pairs. */
     static Map<String, String> parseQuery(String query) {
         Map<String, String> map = new java.util.HashMap<>();
         if (query == null || query.isBlank()) return map;

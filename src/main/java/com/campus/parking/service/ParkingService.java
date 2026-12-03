@@ -39,10 +39,12 @@ public class ParkingService {
     private final ParkingRecordDAO recordDAO = new ParkingRecordDAO();
     private final ParkingRateDAO rateDAO = new ParkingRateDAO();
 
+    /** Every slot, whatever its state. */
     public List<ParkingSlot> listAllSlots() throws SQLException {
         return slotDAO.findAll();
     }
 
+    /** Free, in-service slots for one vehicle type. */
     public List<ParkingSlot> listAvailableSlots(VehicleType type) throws SQLException {
         return slotDAO.findAvailable(type);
     }
@@ -161,6 +163,7 @@ public class ParkingService {
 
     // ---------------- admin: slot management ----------------
 
+    /** Admin: validates the input and adds a slot (the number is stored in upper case). */
     public ParkingSlot addSlot(String slotNumber, VehicleType type, String location) throws SQLException {
         if (slotNumber == null || slotNumber.isBlank()) {
             throw new IllegalArgumentException("Slot number is required");
@@ -171,6 +174,7 @@ public class ParkingService {
         return slotDAO.insert(new ParkingSlot(0, slotNumber.trim().toUpperCase(), type, location.trim(), false));
     }
 
+    /** Admin: deletes a slot that is free and has no parking history. */
     public void deleteSlot(int slotId) throws SQLException {
         slotDAO.delete(slotId);
     }

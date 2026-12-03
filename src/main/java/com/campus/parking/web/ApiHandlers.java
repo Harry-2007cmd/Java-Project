@@ -20,13 +20,13 @@ import java.util.Optional;
 /**
  * All /api/* REST endpoints. Each inner class is one route; they share a
  * ParkingService / AuthService, which is where the real logic lives - these
- * handlers only translate HTTP <-> Java calls and check who is logged in.
+ * handlers only translate between HTTP and Java calls and check who is logged in.
  *
  * Public:
  *   POST /api/login                    -> { username, password }
  *   POST /api/register                 -> { fullName, email, username, password, role, rollNo }
  *                                         role is STUDENT or FACULTY (never ADMIN); rollNo is required for students only
- * Needs login:
+ * Needs login (park, unpark and locate are refused for admins):
  *   POST /api/logout
  *   GET  /api/me                       -> who am I (username, fullName, role, email, rollNo)
  *   GET  /api/slots[?type=CAR]         -> all slots / free slots of a type
@@ -35,9 +35,11 @@ import java.util.Optional;
  *   GET  /api/locate?vehicleNumber=..
  *   GET  /api/parked                   -> students/faculty: their own vehicles; admins: everything
  *   GET  /api/history?limit=20         -> same scoping as /api/parked
- *   GET  /api/report                   -> occupancy report (admin only)
  *   GET  /api/rates                    -> hourly rate per vehicle type
  * Admin only:
+ *   GET    /api/report                 -> occupancy report per vehicle type
+ *   GET    /api/admin/dashboard        -> summary, charts data, overstays and alerts
+ *   POST   /api/admin/maintenance      -> { slotId, outOfService }
  *   POST   /api/admin/slots            -> { slotNumber, vehicleType, location }
  *   DELETE /api/admin/slots/{id}
  *   GET    /api/admin/revenue          -> total fees collected
@@ -79,6 +81,7 @@ public class ApiHandlers {
     }
 
     @FunctionalInterface
+    /** A request body that may throw, so {@link #safely} can handle errors for every route. */
     private interface HandlerBody {
         void run() throws Exception;
     }
@@ -95,6 +98,7 @@ public class ApiHandlers {
         }
     }
 
+    /** The public details of a session; never includes the password hash or salt. */
     private static JsonUtil.JsonObject userJson(Session s) {
         return new JsonUtil.JsonObject()
                 .put("userId", s.userId())
@@ -109,6 +113,7 @@ public class ApiHandlers {
     // Auth
     // =====================================================================
 
+    /** POST /api/login: checks the credentials and starts a session. */
     public static class LoginHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
@@ -125,6 +130,7 @@ public class ApiHandlers {
         }
     }
 
+    /** POST /api/register: creates a student or faculty account and logs it in. */
     public static class RegisterHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
@@ -148,6 +154,7 @@ public class ApiHandlers {
         }
     }
 
+    /** POST /api/logout: ends the current session. */
     public static class LogoutHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
@@ -162,6 +169,7 @@ public class ApiHandlers {
         }
     }
 
+    /** GET /api/me: returns the logged-in user. */
     public static class MeHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
@@ -177,6 +185,7 @@ public class ApiHandlers {
     // Parking
     // =====================================================================
 
+    /** GET /api/slots: all slots, or only the free ones of the requested type. */
     public static class SlotsHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
@@ -198,6 +207,7 @@ public class ApiHandlers {
         }
     }
 
+    /** POST /api/park: allocates a slot and opens a parking record. */
     public static class ParkHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
@@ -220,6 +230,7 @@ public class ApiHandlers {
         }
     }
 
+    /** POST /api/unpark: closes the record, frees the slot and returns the fee. */
     public static class UnparkHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
@@ -238,6 +249,7 @@ public class ApiHandlers {
         }
     }
 
+    /** GET /api/locate: the vehicle finder. */
     public static class LocateHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
@@ -264,6 +276,7 @@ public class ApiHandlers {
         }
     }
 
+    /** GET /api/parked: active parking records visible to the caller. */
     public static class CurrentlyParkedHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
@@ -279,6 +292,7 @@ public class ApiHandlers {
         }
     }
 
+    /** GET /api/history: recent records; the limit is kept between 1 and 200. */
     public static class HistoryHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
@@ -300,6 +314,7 @@ public class ApiHandlers {
         }
     }
 
+    /** GET /api/report (admin): occupancy per vehicle type plus an OVERALL row. */
     public static class ReportHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
@@ -334,6 +349,7 @@ public class ApiHandlers {
         }
     }
 
+    /** GET /api/rates: hourly rate for each vehicle type. */
     public static class RatesHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
@@ -388,6 +404,7 @@ public class ApiHandlers {
         }
     }
 
+    /** GET /api/admin/revenue: total fees collected. */
     public static class RevenueHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
@@ -559,6 +576,7 @@ public class ApiHandlers {
         }
     }
 
+    /** Returns a trimmed body field, or rejects the request (HTTP 400) if it is blank. */
     private static String required(Map<String, String> body, String field) {
         String value = body.getOrDefault(field, "").trim();
         if (value.isEmpty()) {

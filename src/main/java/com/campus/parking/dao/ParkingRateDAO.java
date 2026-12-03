@@ -15,6 +15,7 @@ import java.util.Map;
 /** Data-access for the parking_rates table (hourly price per vehicle type). */
 public class ParkingRateDAO {
 
+    /** Hourly rate for one type; throws IllegalStateException if none is configured. */
     public BigDecimal findRate(Connection con, VehicleType type) throws SQLException {
         String sql = "SELECT rate_per_hour FROM parking_rates WHERE vehicle_type = ?";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
@@ -28,6 +29,7 @@ public class ParkingRateDAO {
         }
     }
 
+    /** All configured rates, ordered by vehicle type. */
     public Map<VehicleType, BigDecimal> findAll() throws SQLException {
         Map<VehicleType, BigDecimal> rates = new LinkedHashMap<>();
         try (Connection con = DBConnection.getConnection();

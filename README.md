@@ -19,6 +19,9 @@ students locate their parked vehicles.
 
 | File | What it is |
 |------|------------|
+| [`docs/API.md`](docs/API.md) | REST API: request bodies, example calls and error codes |
+| [`docs/DATABASE.md`](docs/DATABASE.md) | Tables, relationships and upgrade scripts |
+| [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | Common setup problems and fixes |
 | [`docs/PROJECT_DOCUMENTATION.md`](docs/PROJECT_DOCUMENTATION.md) | Detailed documentation focused on the Java concepts, JDBC, architecture, security and the key flows, with 37 viva questions and model answers |
 | [`docs/Smart-Campus-Parking-Presentation.pptx`](docs/Smart-Campus-Parking-Presentation.pptx) | 16-slide presentation with speaker notes |
 
@@ -95,8 +98,9 @@ src/main/java/com/campus/parking/
 src/main/resources/
   db/schema.sql          MySQL schema + seed data (wipes and recreates the tables)
   db/demo_data.sql       Optional month of demo history for the admin dashboard
-  db/migrate_signup.sql  Optional manual upgrade: email, roll_no and FACULTY role (keeps your data)
-  db/migrate_admin.sql   Optional manual upgrade: parking_slots.out_of_service (keeps your data)
+  db/migrations/         Optional manual upgrades that keep your data:
+                         migrate_signup.sql (email, roll_no, FACULTY role),
+                         migrate_admin.sql (parking_slots.out_of_service)
   db.properties.example  Template for db.properties (copy it; db.properties is git-ignored)
   static/                The HTML/CSS/JS frontend (Three.js bundled for the 3D map)
 
@@ -163,12 +167,12 @@ after generating it so the weekday pattern lines up.
 > **Updating from an earlier version?**
 > - *From the previous version (before the admin dashboard):* nothing to do. The app
 >   adds the new `parking_slots.out_of_service` column by itself on first use. (If
->   your MySQL user may not `ALTER` tables, run `src/main/resources/db/migrate_admin.sql` once.)
+>   your MySQL user may not `ALTER` tables, run `src/main/resources/db/migrations/migrate_admin.sql` once.)
 > - *From the version with login + billing:* nothing to do. The app adds the new
 >   `email` / `roll_no` columns and the `FACULTY` role to your existing `users`
 >   table by itself the first time it starts, and keeps all your data. (If your
 >   MySQL user may not `ALTER` tables, the app prints a warning; then run
->   `src/main/resources/db/migrate_signup.sql` once.) The demo `faculty1` account
+>   `src/main/resources/db/migrations/migrate_signup.sql` once.) The demo `faculty1` account
 >   is only created by `schema.sql`; sign up a faculty account instead if you
 >   don't want to re-run it.
 > - *From anything older:* run `schema.sql` again. It drops and recreates the
@@ -266,6 +270,13 @@ one the API answers `401`; a student or faculty member calling an admin endpoint
 | GET    | `/api/admin/revenue`             | admin  | Total fees collected                       |
 | GET    | `/api/admin/dashboard`           | admin  | Summary, occupancy by zone/type, revenue, peak hours, overstays and alerts in one call |
 | POST   | `/api/admin/maintenance`         | admin  | `{slotId, outOfService: "true"/"false"}` -> closes/reopens a free slot |
+
+## Known limitations
+
+- There are no automated tests yet.
+- Sessions are held in memory, and each database call opens a new connection (no pool).
+- JSON is parsed by a small hand-written parser that only handles flat request bodies.
+- The console app still lets an admin park and unpark vehicles; the web API refuses this.
 
 ## Possible future improvements
 

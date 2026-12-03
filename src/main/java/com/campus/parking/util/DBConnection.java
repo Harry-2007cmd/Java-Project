@@ -61,6 +61,7 @@ public final class DBConnection {
         return PROPS.getProperty("db.password", DEFAULT_PASSWORD);
     }
 
+    /** Opens a new connection; the caller must close it (use try-with-resources). */
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(url(), user(), password());
     }

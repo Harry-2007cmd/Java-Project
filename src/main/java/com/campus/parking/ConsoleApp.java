@@ -18,7 +18,7 @@ import java.util.Scanner;
  * demo without a browser, and shows the business logic is not tied to the web layer.
  *
  * Run with: mvn exec:java -Dexec.mainClass=com.campus.parking.ConsoleApp
- * Demo accounts: admin / admin123 and student1 / student123
+ * Demo accounts: admin / admin123, student1 / student123 and faculty1 / faculty123
  */
 public class ConsoleApp {
 
@@ -86,7 +86,7 @@ public class ConsoleApp {
         }
     }
 
-    /** null = no restriction (admin); a student only ever sees/touches their own vehicles. */
+    /** null = no restriction (admin); students and faculty only see and touch their own vehicles. */
     private static Integer scope() {
         return currentUser.isAdmin() ? null : currentUser.getUserId();
     }

@@ -24,7 +24,7 @@ public class ParkingRecord {
     private String ownerName;
     private String vehicleType;
     private Long liveMinutes;      // minutes since entry, measured by the database (meaningful for active records)
-    private Integer ownerUserId;   // the student account the vehicle belongs to (null if none)
+    private Integer ownerUserId;   // the account the vehicle belongs to (null if none)
 
     public ParkingRecord() {
     }

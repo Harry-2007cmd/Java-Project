@@ -1,7 +1,7 @@
 package com.campus.parking.model;
 
 /**
- * A vehicle registered in the system (owned by a student/staff member).
+ * A vehicle registered in the system (owned by a student or faculty member).
  */
 public class Vehicle {
     private int vehicleId;
@@ -9,7 +9,7 @@ public class Vehicle {
     private VehicleType vehicleType;
     private String ownerName;
     private String ownerContact;
-    private Integer userId;   // the student account that registered this vehicle (null if parked by an admin)
+    private Integer userId;   // the student or faculty account that registered this vehicle (null if unclaimed)
 
     public Vehicle() {
     }

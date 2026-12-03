@@ -19,6 +19,7 @@ import java.util.Optional;
  */
 public class ParkingSlotDAO {
 
+    /** Every slot, ordered by slot number. */
     public List<ParkingSlot> findAll() throws SQLException {
         SchemaMigrator.ensureSlotColumns();
         String sql = "SELECT * FROM parking_slots ORDER BY slot_number";
@@ -33,6 +34,7 @@ public class ParkingSlotDAO {
         return slots;
     }
 
+    /** Slots of this type that are neither occupied nor out of service. */
     public List<ParkingSlot> findAvailable(VehicleType type) throws SQLException {
         String sql = "SELECT * FROM parking_slots WHERE is_occupied = FALSE AND out_of_service = FALSE AND vehicle_type = ? ORDER BY slot_number";
         SchemaMigrator.ensureSlotColumns();
@@ -72,6 +74,7 @@ public class ParkingSlotDAO {
         }
     }
 
+    /** Sets the occupied flag. Runs in the caller's transaction. */
     public void markOccupied(Connection con, int slotId, boolean occupied) throws SQLException {
         String sql = "UPDATE parking_slots SET is_occupied = ? WHERE slot_id = ?";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
@@ -92,6 +95,7 @@ public class ParkingSlotDAO {
         }
     }
 
+    /** Adds a slot and fills in its generated id; slot numbers must be unique. */
     public ParkingSlot insert(ParkingSlot slot) throws SQLException {
         String sql = "INSERT INTO parking_slots (slot_number, vehicle_type, location, is_occupied) VALUES (?, ?, ?, ?)";
         try (Connection con = DBConnection.getConnection();

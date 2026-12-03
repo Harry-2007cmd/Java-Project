@@ -7,12 +7,13 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
- * Upgrades an existing database to the current sign-up schema without wiping it:
- * adds users.email, users.roll_no and the FACULTY role if they are missing.
+ * Upgrades an existing database to the current schema without wiping it: adds
+ * users.email, users.roll_no, the FACULTY role and parking_slots.out_of_service
+ * if they are missing.
  *
  * Every step first checks whether it is already done, so it is safe to run on every start
- * (and a no-op on a database created from the latest schema.sql). It runs once per JVM,
- * the first time the users table is touched, so the web server and the console app both get it.
+ * (and a no-op on a database created from the latest schema.sql). Each table is upgraded once per JVM,
+ * the first time it is needed, so the web server and the console app both get it.
  * If the upgrade cannot run (e.g. the DB account may not ALTER tables) the app keeps working
  * with the old columns and prints a warning telling you to re-run schema.sql.
  */
@@ -46,7 +47,7 @@ public final class SchemaMigrator {
             done = true;
         } catch (SQLException e) {
             System.err.println("[migration] Could not upgrade the users table automatically: " + e.getMessage()
-                    + "\n[migration] Run src/main/resources/db/schema.sql (or migrate_signup.sql) once, then restart.");
+                    + "\n[migration] Run src/main/resources/db/schema.sql (or migrations/migrate_signup.sql) once, then restart.");
         }
     }
 
@@ -63,7 +64,7 @@ public final class SchemaMigrator {
             slotsDone = true;
         } catch (SQLException e) {
             System.err.println("[migration] Could not add parking_slots.out_of_service automatically: " + e.getMessage()
-                    + "\n[migration] Run src/main/resources/db/migrate_admin.sql once, then restart.");
+                    + "\n[migration] Run src/main/resources/db/migrations/migrate_admin.sql once, then restart.");
         }
     }
 

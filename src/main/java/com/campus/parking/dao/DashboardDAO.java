@@ -28,10 +28,12 @@ public class DashboardDAO {
         public double percent() { return usable() <= 0 ? 0.0 : Math.round(occupied * 1000.0 / usable()) / 10.0; }
     }
 
+    /** Occupancy grouped by parking zone. */
     public List<Occupancy> occupancyByZone() throws SQLException {
         return occupancyBy("location");
     }
 
+    /** Occupancy grouped by vehicle type. */
     public List<Occupancy> occupancyByType() throws SQLException {
         return occupancyBy("vehicle_type");
     }
@@ -66,6 +68,7 @@ public class DashboardDAO {
         }
     }
 
+    /** Number of vehicles that arrived today. */
     public int sessionsStartedToday() throws SQLException {
         try (Connection con = DBConnection.getConnection();
              Statement st = con.createStatement();
